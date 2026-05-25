@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমাদের বিশেষ মুহূর্ত</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1b263b, #415a77);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ১. প্রথম অ্যানিমেটেড স্ক্রিন (Welcome Screen) */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0d1b2a, #1b263b);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.8s ease, visibility 0.8s;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .welcome-text {
+            color: #e0e1dd;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: textFadeIn 1.5s ease-out forwards;
+        }
+
+        .heart-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+            animation: pulse 1.2s infinite;
+        }
+
+        .start-btn {
+            background-color: #e0e1dd;
+            color: #1b263b;
+            border: none;
+            padding: 15px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: textFadeIn 1s ease-out 0.8s forwards;
+        }
+
+        .start-btn:hover {
+            background-color: #778da9;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(119, 141, 169, 0.4);
+        }
+
+        /* ২. মূল প্রজেক্ট কন্টেইনার (বইয়ের থিম ও সাইজ বড় করা হয়েছে) */
+        .notebook {
+            width: 95%;
+            max-width: 650px; /* উইডথ বাড়ানো হলো যাতে খাতা চওড়া দেখায় */
+            height: 90vh; /* হাইট বাড়ানো হলো */
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.5);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            border-left: 14px solid #778da9; 
+            perspective: 1500px; /* ৩ডি অ্যানিমেশনের গভীরতা */
+        }
+
+        .page-container {
+            flex-grow: 1;
+            position: relative;
+        }
+
+        /* ৩ডি ফ্লিপবুক অ্যানিমেশন স্টাইল */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            background: #ffffff;
+            backface-visibility: hidden;
+            transform-origin: left center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s;
+            opacity: 0;
+        }
+
+        /* একটিভ পাতা */
+        .page.active {
+            display: flex;
+            opacity: 1;
+            transform: rotateY(0deg);
+        }
+
+        /* পাতা ওল্টানোর সময় বামে চলে যাওয়ার ইফেক্ট */
+        .page.flipped {
+            transform: rotateY(-180deg);
+            opacity: 0;
+        }
+
+        .page-number {
+            font-size: 14px;
+            color: #415a77;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        /* ছবির বড় ফ্রেম (পুরো সাদা অংশ কভার করার জন্য) */
+        
+
+        .image-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* খাতার ভেতরের ডায়াগ্রাম যাতে একদম নিখুঁত ও স্পষ্ট আসে */
+            transition: transform 0.5s ease;
+        }
+
+        .content {
+            font-size: 18px;
+            color: #1b263b;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        /* বাটন ও কিফ্রেমসমূহ */
+        @keyframes textFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            border-top: 1px solid #e0e1dd;
+            padding-top: 12px;
+            z-index: 10;
+        }
+
+        button.nav-btn {
+            background-color: #415a77;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(65, 90, 119, 0.3);
+            font-weight: bold;
+        }
+
+        button.nav-btn:hover {
+            background-color: #1b263b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(27, 38, 59, 0.4);
+        }
+
+        button.nav-btn:disabled {
+            background-color: #e0e1dd;
+            color: #a1a1a1;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="heart-icon">💝</div>
+        <div class="welcome-text">Hey Priyanka This Project Only For You 😳</div>
+        <button class="start-btn" onclick="startProject()">OPEN THE PROJECT✨</button>
+    </div>
+
+    <div class="notebook">
+        <div id="pages-container" class="page-container"></div>
+
+        <div class="buttons">
+            <button id="prevBtn" class="nav-btn" onclick="changePage(-1)" disabled>BACK</button>
+            <button id="nextBtn" class="nav-btn" onclick="changePage(1)">GO</button>
+        </div>
+    </div>
+
+    <script>
+        // রোটেশন সেটিংস: 
+        // ছবি একদম সোজা থাকলে rotate: 0 রাখবে। 
+        // যদি ছবি সম্পূর্ণ উল্টো (মাথা নিচে) থাকে, তবে rotate: 180 করে দেবে।
+        // যেমন তোমার ২ নম্বর পেজটি উল্টো ছিল, তাই আমি ওটাতে rotate: 180 সেট করে দিয়েছি।
+        const projectPages = [
+            { image: "image1.jpeg", text: "স্বাগতম! ", rotate: 90},
+            { image: "image2.jpeg", text: "PAGE NO 2", rotate: 270 }, // ২ নম্বর উল্টো পাতাটি সোজা করার ম্যাজিক ট্রিক
+            { image: "image3.jpeg", text: "PAGE NO 3", rotate: 270 },
+            { image: "image4.jpeg", text: "PAGE NO 4", rotate: 270},
+            { image: "image5.jpeg", text: "PAGE NO 5", rotate: 270 },
+            { image: "image6.jpeg", text: "PAGE NO 6", rotate: 270 },
+            { image: "image7.jpeg", text: "PAGE NO 7", rotate: 270 },
+            { image: "image8.jpeg", text: "PAGE NO 8", rotate: 270},
+            { image: "image9.jpeg", text: "PAGE NO 9 😊", rotate: 270 },
+            { image: "image10.jpeg", text: "PAGE NO 10🎉", rotate: 270 },
+            { image: "image11.jpeg", text: "PAGE NO 11🌟", rotate: 270 },
+            { image: "image12.jpeg", text: "PAGE NO 12", rotate: 270 },
+            { image: "image13.jpeg", text: "PAGE NO 13", rotate: 270 },
+            { image: "image14.jpeg", text: "PAGE NO 14", rotate: 270},
+            { image: "image15.jpeg", text: "PAGE NO 15 ⏳", rotate: 270},
+            { image: "image16.jpeg", text: "PAGE NO 16", rotate: 270 },
+            { image: "image17.jpeg", text: "PAGE NO 17", rotate: 270 },
+            { image: "image18.jpeg", text: "PAGE NO 18", rotate: 270 },
+            { image: "image19.jpeg", text: "PAGE NO 19 💝", rotate: 270 },
+            { image: "image20.jpeg", text: "PAGE NO 20 এতক্ষণ সাথে থাকার জন্য ধন্যবাদ! 💖", rotate: 270}
+        ];
+
+        const container = document.getElementById('pages-container');
+
+        projectPages.forEach((pageData, index) => {
+            const pageDiv = document.createElement('div');
+            pageDiv.className = `page ${index === 0 ? 'active' : ''}`;
+            pageDiv.id = `page-${index}`;
+
+            pageDiv.innerHTML = `
+                <div class="page-number">পাতা: ${index + 1} / 20</div>
+                <div class="image-box">
+                    <img src="${pageData.image}" style="transform: rotate(${pageData.rotate}deg);" alt="Page ${index + 1} Image">
+                </div>
+                <div class="content">${pageData.text}</div>
+            `;
+            container.appendChild(pageDiv);
+        });
+
+        let currentPage = 0;
+        const totalPages = projectPages.length;
+
+        function startProject() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+        }
+
+        function changePage(direction) {
+            const activePage = document.getElementById(`page-${currentPage}`);
+            
+            if (direction === 1) {
+                // সামনে যাওয়ার থ্রিডি অ্যানিমেশন
+                activePage.classList.add('flipped');
+                setTimeout(() => { activePage.classList.remove('active', 'flipped'); }, 300);
+            } else {
+                // পেছনে যাওয়ার অ্যানিমেশন
+                activePage.classList.remove('active');
+            }
+
+            currentPage += direction;
+
+            const nextPage = document.getElementById(`page-${currentPage}`);
+            nextPage.classList.add('active');
+
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages - 1;
+            
+            if(currentPage === totalPages - 1) {
+                document.getElementById('nextBtn').innerText = "শেষ";
+            } else {
+                document.getElementById('nextBtn').innerText = "সামনে";
+            }
+        }
+    </script>
+</body>
+</html>
